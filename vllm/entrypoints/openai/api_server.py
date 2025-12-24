@@ -97,6 +97,7 @@ from vllm.tool_parsers import ToolParserManager
 from vllm.usage.usage_lib import UsageContext
 from vllm.utils.argparse_utils import FlexibleArgumentParser
 from vllm.utils.gc_utils import freeze_gc_heap
+from vllm.utils.metadata import build_runtime_metadata, save_runtime_metadata
 from vllm.utils.network_utils import is_valid_ipv6_address
 from vllm.utils.system_utils import decorate_logs, set_ulimit
 from vllm.version import __version__ as VLLM_VERSION
@@ -1344,6 +1345,11 @@ async def run_server_worker(
         app = build_app(args)
 
         await init_app_state(engine_client, app.state, args)
+
+        if args.write_runtime_metadata:
+            metadata = build_runtime_metadata(args, engine_client.vllm_config)
+            save_runtime_metadata(args.write_runtime_metadata, metadata)
+            logger.info("Wrote runtime metadata to %s", args.write_runtime_metadata)
 
         logger.info(
             "Starting vLLM API server %d on %s",

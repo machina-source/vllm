@@ -194,6 +194,8 @@ class FrontendArgs:
     If set to True, only enable the Tokens In<>Out endpoint. 
     This is intended for use in a Disaggregated Everything setup.
     """
+    write_runtime_metadata: str | None = None
+    """Path to write the runtime metadata JSON file to (optional)."""
 
     @staticmethod
     def add_cli_args(parser: FlexibleArgumentParser) -> FlexibleArgumentParser:
