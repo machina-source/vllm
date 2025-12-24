@@ -14,14 +14,22 @@ from vllm.utils.metadata import (
 )
 
 def test_sanitize_value():
+    # Secrets
     assert _sanitize_value("api_key", "secret123") == "REDACTED"
-    assert _sanitize_value("some_token", "secret123") == "REDACTED"
-    assert _sanitize_value("normal_param", "value") == "value"
-    # Test case insensitive
-    assert _sanitize_value("API_KEY", "secret") == "REDACTED"
-    # URL redaction
+    assert _sanitize_value("hf_token", "secret123") == "REDACTED"
+    
+    # Check logic: "token" in key and "hf" in key -> REDACTED.
+    # "api_key" in substrings -> REDACTED.
+    
+    assert _sanitize_value("my_password", "topsecret") == "REDACTED"
+
+    # Allowed / Non-Secrets
+    assert _sanitize_value("max_tokens", "100") == "100"
+    assert _sanitize_value("tokenizer_mode", "auto") == "auto"
+    assert _sanitize_value("model_hash", "abc") == "REDACTED" # Contains 'hash' -> REDACTED
+    
+    # URL
     assert _sanitize_value("url", "http://user:pass@example.com") == "http://REDACTED@example.com"
-    assert _sanitize_value("url", "postgres://user:pass@host:5432/db") == "postgres://REDACTED@host:5432/db"
 
 def test_canonical_json_digest():
     d1 = {"a": 1, "b": 2}

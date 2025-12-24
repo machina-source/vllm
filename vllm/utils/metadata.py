@@ -11,16 +11,35 @@ from typing import Any, Dict, Optional, Set
 from vllm.version import __version__ as VLLM_VERSION
 
 # Keys that often contain secrets and should be redacted
-REDACT_KEYS = {
-    "key", "token", "secret", "password", "passwd", "authorization", "cookie", "session",
-    "api_key", "auth", "credential"
+# Keys that often contain secrets and should be redacted
+# matches if the key has these substrings
+REDACT_SUBSTRINGS = {
+    "secret", "password", "passwd", "authorization", "api_key", "hash", "credential"
+}
+# natural words that shouldn't trigger redaction even if they contain substrings (e.g. 'hashing')
+ALLOWLIST = {
+    "max_tokens", "token_id", "tokenizer", "max_position_embeddings", "checksum", "hash_algo"
 }
 
 def _sanitize_value(key: str, value: Any) -> Any:
     """Redact value if key suggests it's a secret."""
     if isinstance(value, str):
-        if any(k in key.lower() for k in REDACT_KEYS):
+        key_lower = key.lower()
+        if key_lower in ALLOWLIST:
+            return value
+
+        # Check for specific sensitive keys or substrings
+        if (
+            "token" in key_lower and "hf" in key_lower
+        ) or (
+            any(s in key_lower for s in REDACT_SUBSTRINGS)
+        ):
             return "REDACTED"
+            
+        # Specific exact matches just in case
+        if key_lower in {"key", "token", "auth"}:
+             return "REDACTED"
+
         # Basic URL redaction
         if "://" in value and "@" in value:
              parts = value.split("@")
