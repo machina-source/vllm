@@ -11,7 +11,6 @@ from typing import Any, Dict, Optional, Set
 from vllm.version import __version__ as VLLM_VERSION
 
 # Keys that often contain secrets and should be redacted
-# Keys that often contain secrets and should be redacted
 # matches if the key has these substrings
 REDACT_SUBSTRINGS = {
     "secret", "password", "passwd", "authorization", "api_key", "hash", "credential"
